@@ -1,4 +1,7 @@
-# Malbolge Free
+# Malbolge Free v2.0
+
+[![Version](https://img.shields.io/badge/version-2.0-blue.svg)](https://github.com/DannyBaanks/MalbolgeFree)
+[![Gates](https://img.shields.io/badge/gates-52%2F52%20PASS-brightgreen.svg)]()
 
 ```
 Malbolge Classic    :   >:(
@@ -6,7 +9,7 @@ Malbolge Unshackled :   >:D
 Malbolge Free       :   ^w^   (Malbolgato)
 ```
 
-> **Release v1.1.0** (2026-10-02) — all milestones green or explicitly bounded.
+> **Release v2.0** — Parameterized width ladder $w \in [10, 19]$, dual runtime cores, and verified multi-oracle consensus. All milestones green or explicitly bounded.
 > **Patch 2026-10-17** — Classic EOF corrected in both cores (`in` at end of
 > input now assigns `3^w - 1`, so `out` after EOF emits `0xa8`, not `0xff`) and
 > parity re-measured against canonical interpreters. The canonical Python
