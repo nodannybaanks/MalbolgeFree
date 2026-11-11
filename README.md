@@ -9,180 +9,7 @@ Malbolge Unshackled :   >:D
 Malbolge Free       :   ^w^   (Malbolgato)
 ```
 
-> **Release v2.0** — Parameterized width ladder $w \in [10, 19]$, dual runtime cores, and verified multi-oracle consensus. All milestones green or explicitly bounded.
-> **Patch 2026-10-17** — Classic EOF corrected in both cores (`in` at end of
-> input now assigns `3^w - 1`, so `out` after EOF emits `0xa8`, not `0xff`) and
-> parity re-measured against canonical interpreters. The canonical Python
-> interpreter is now **vendored** (`vendor/canonical_malbolge_py/`, hash-pinned),
-> so a fresh clone measures that parity instead of skipping it. See
-> [Canonical parity](#canonical-parity-2026-10-17) and ledger entries 24, 25, 26, 27, 28.
-> **Patch 2026-10-18** — the corpus gained a published **self-reproducing** program
-> (`corpus/classic/quine_m281.mal`, hash-pinned, vendored byte-for-byte from its own
-> public record) and the harness gained two gates that run on it with no external
-> input: **F11** frontier + width-relative `in` at EOF, **F12** the real
-> 62 239 852-step byte-ex halt. Current measurement: **52 PASS / 0 FAIL / 0 SKIP** with
-> `SHA256SUMS.txt` sealing **53** paths, verified by gate S1 on both CI runners of run
-> `39129462270` (ledger entries 33, 34, 35). The consequence for the language is in the
-> F11/F12 section below and in ledger entry 34: under the unbounded profiles EOF is
-> **width-relative** (`59048` at `w = 10`, `177146` at `w = 11`), which is a second way
-> those profiles are not Classic, next to the removed address wrap.
-> Harness 49/49 PASS on the machine that produced the sealed evidence, and 49 PASS /
-> 0 SKIP on both CI runners, where F4c measures 10 cases × 2 cores × 1 vendored oracle
-> = 20 comparisons (run `39108877995`, entry 28). Where no
-> canonical interpreter is usable at all the gate exits 3 and the harness prints
-> `SKIP (NOT_DEMONSTRATED, missing external input)` — measured, not assumed; it
-> never reports a PASS it did not obtain. Turing completeness holds
-> via the documented inherited claim (`fixed` == Classic; Classic is TC per
-> Scheffer 1999) — see [Turing Completeness Status](#turing-completeness-status).
-> What is *not* claimed (unbounded growth, Unshackled parity, Ouroboros
-> self-hosting, a new TC proof) is listed explicitly in that section.
->
-> **Appended 2026-10-18 — the gate count moved 49 → 50.** The seal itself is now a
-> gate: `evidence/verify_seal_manifest.py` (S1) re-hashes every path listed in
-> `SHA256SUMS.txt` with `hashlib` (pure Python, because Windows runners have no
-> `sha256sum`) and exits 4 on drift, a missing path, a malformed line, a duplicate or
-> a path escaping the repository. Before this, the seal was verified only by hand on
-> the sealing machine, so CI could publish bytes that no longer matched their recorded
-> hashes. Measured on this machine at 50 PASS / 0 FAIL / 0 SKIP (manifest sha256
-> `9140d359…`, 35 sealed paths, all matching); the CI figure is stated only after it
-> is read from each runner's own log. Every "49" in this repository is the gate list
-> as it stood through commit `be39798` — a historical measurement, not a stale claim.
-> Its first run caught a real stale seal, which happened to be `tests/run_all.py`
-> having just been edited to add the gate. Ledger entry 30.
->
-> **Appended 2026-10-18 (later) — the sealed set grew to 40 paths.** The raw captures
-> around F10 (console stdout, GNU `time` report, and both bounded trial reports with
-> their falsified expectations) are annexed under
-> `evidence/F10_QUINE_EPOCHAL_20261018/`, so the manifest identity printed by S1 moved
-> `9140d359…` → `d45319d1…` (`entries=40 ok=40`, harness still `50 PASS / 0 FAIL / 0
-> SKIP`). Every `9140d359…` quoted above and in the ledger is the manifest as of commit
-> `8b97437`, not a stale claim. Ledger entry 31.
->
-> **Appended 2026-10-18 (CI) — `d45319d1…` is measured green on both runners** (run
-> `39118092762`, commit `2b57e9d`): ubuntu job `117647889202` and windows job
-> `117647889354` each print `entries=40 checked=40 ok=40 … malformed=0`,
-> `SEAL VERDICT: PASS` and `50 PASS / 0 FAIL / 0 SKIP`, over the same 50 gate names, so a
-> clean clone integrity-checks the annexed captures too. Ledger entry 32. What CI still
-> does *not* do is re-run F10: its checker is not in `GATES` and exits 3 without the
-> third-party quine.
->
-> **Appended 2026-10-18 (vendored) — that last sentence is now closed by new gates, not
-> by editing it: the gate count moves 50 → 52.** `corpus/classic/quine_m281.mal` is the
-> published 53 562-byte self-reproducing Classic program (`96b670b8…`), vendored
-> byte-for-byte from `DannyBaanks/Malbolge-MB-Database:quine/quine_53562_m281.mb` —
-> identical to `DannyBaanks/BolgeForge@5a55b9b:artifacts/candidate_m281_53562b.mal`,
-> with `corpus/classic/PROVENANCE.md` recording that `python3 synthesize.py 281`
-> reproduces these exact bytes from the *public* synthesizer. On it, two gates that need
-> no external input: **F11** (frontier crossing + width-relative EOF, both cores, 15
-> expectations, 1.26 s) and **F12** (the real 62 239 852-step halt, byte-exact
-> self-reproduction on both cores, agreeing with the three engines that published that
-> answer, 1:52.97). Measured locally: `52 PASS / 0 FAIL / 0 SKIP`, rc 0, and S1 prints
-> `manifest_sha256=298fe800…`, `entries=53 … ok=53`. The CI figure is stated only after it
-> is read from each runner's own log. F10's own checker is still deliberately outside
-> `GATES` and still exits 3 without the Lutter quine; entries 29 and 32 stand as measured,
-> and what changed is the *forward-looking* half: a clean clone can now re-execute this
-> class of experiment for itself. Ledger entries 33 and 34.
->
-> **What F11 says about the language (appended 2026-10-18).** `in` at end of input returns
-> `3^padwidth - 1`: **59 048** under `pure_fixed` and **177 146** under `epochal` once the
-> core has widened `10 → 11` at step 1 230 — same value on both cores. A Classic program's
-> hard-coded EOF detector therefore stops meaning "end of input" under the unbounded
-> profiles: `epochal` is not input-compatible with Classic, on top of the removed address
-> wrap. Two programs measured, no claim about Turing completeness.
->
-> **Appended 2026-10-18 (CI) — the two new gates are measured green on both runners.**
-> Push `b80e28e..318aa9b`, run `39129462270`: ubuntu job `117681459124` (3 m 56 s) and
-> windows job `117681459098` (7 m 05 s) each print `SEAL manifest_sha256=298fe800…
-> entries=53 … ok=53`, `SEAL VERDICT: PASS`, `52 PASS / 0 FAIL / 0 SKIP` over the same
-> 52 gate names, `F11 EXPECTATIONS=15 MATCH=15 FALSIFIED=0` and `F12 EXPECTATIONS=7
-> MATCH=7 FALSIFIED=0`. The numbers match the sealed local run on both platforms: EOF
-> `59048` under `pure_fixed` and `177146` under `epochal`, and the 62 239 852-step halt
-> emitting 53 562 bytes whose sha equals the program's. F12 peaked near 3 minutes on CI,
-> which is why it carries its own 900 s timeout. Ledger entry 35. Note for anyone reading
-> CI later: GitHub flags that `ubuntu-latest` migrates to Ubuntu 26 on 2026-10-19, so
-> timings may move with no change in these bytes.
->
-> **Appended 2026-10-18 (seal) — a documentation edit that moved the seal, disclosed.**
-> `GUIA.md` is the guide a human operates the CLI by, and it did not warn that under
-> `--growth epochal` the value `in` assigns at end of input is `3^padwidth - 1` and
-> changes at a widening. It now does, with two runnable commands and their measured
-> output (epochal at `--width 3`: `80` -> `242` -> `728` at steps 68 / 82 / 256,
-> ends `padwidth=6`; the `--growth fixed` control: 72 events all at `26`, ends
-> `padwidth=3`). Unlike `README.md`, `GUIA.md` *is* inside `SHA256SUMS.txt`, so the fix
-> is an integrity event: the identity moved `298fe800…` -> `a39adde9…`, checked paths
-> 53 -> 54, because `tests/frontier_witness.txt` — which the guide now cites and was
-> previously pinned only transitively by five `@embedFile` sites — was sealed in the same
-> block. S1 measures `entries=54 … ok=54 drift=0`, GNU `sha256sum -c` agrees, harness
-> `52 PASS / 0 FAIL / 0 SKIP`, rc 0. No gate added, no claim about the language changed:
-> the finding stays entry 34's. Ledger entry 36.
->
-> **Appended 2026-10-18 (CI) — that identity read back on both runners.** Push
-> `aa702f0..69b69f5`, run `39144966132`: ubuntu job `117726841165` (3 m 54 s) and windows job
-> `117726841354` (4 m 19 s) each print `SEAL manifest_sha256=a39adde9… entries=54 … ok=54
-> drift=0 missing=0 escaping=0 duplicate=0 malformed=0`, `SEAL VERDICT: PASS`, `52 PASS / 0 FAIL
-> / 0 SKIP` over the same 52 gate names, `F11 EXPECTATIONS=15 MATCH=15 FALSIFIED=0` and
-> `F12 EXPECTATIONS=7 MATCH=7 FALSIFIED=0`. The 54th path is the point: the witness the guide now
-> quotes is hash-checked in every clean clone. One honest correction — F12's windows timings
-> halved (`zig=65.1 python=94.8` -> `zig=31.3 python=49.6`) on a byte-identical runner image, so
-> the two `python=94.8` figures entry 35 flagged as a coincidence were noise, as stated there.
-> Ledger entry 37.
->
-> **Appended 2026-10-18 (control) — the same seal, read from two commits.** The next push
-> `69b69f5..8ead5e9` changed only files *outside* `SHA256SUMS.txt` (this README, `CHANGELOG.md`,
-> `RELEASE_READINESS.md`, the ledger), and both runners of run `39145896988` still print
-> `a39adde9… entries=54 … ok=54` with `52 PASS / 0 FAIL / 0 SKIP` — ubuntu 2 m 15 s, windows
-> 7 m 06 s. Together with run `39144966132` that is four job-runs on byte-identical runner
-> images, and F12's internals now read ubuntu `82.2 + 92.7` then `48.9 + 47.0` seconds, windows
-> `31.3 + 49.6` then `68.2 + 94.3`: the fast job swapped platforms, so the CI variance is per run
-> and carries no platform signature. What did not move across all four is the measured content —
-> 62 239 852 steps, 53 562 bytes whose sha is the program's, EOF `59048` vs `177146`, every
-> expectation MATCH. Ledger entry 38.
->
-> **Appended 2026-10-18 (F13) — the gate count moves 52 → 53, and `UNSHACKLED_PARITY` splits.**
-> That label had been one sentence covering two claims. Parity with the *original*
-> `Unshackled` stays out of reach for good: `MALDOOM/vendor/Unshackled.c:585` calls
-> `srand(time(NULL))`, so the reference cannot even agree with itself and has nothing to
-> falsify. The claim that was reachable is now measured: **gate F13** compares both of our
-> cores against a *deterministic* third-party fixed-3^19 machine —
-> `MalbolgeLispSlop/src/bolge19.zig` (`47758a3f…`) under `profiles/fixed19.json`
-> (`6cc0afa1…`) — with expectations written down first in
-> `docs/F13_UNSHACKLED_K19_PREGISTRATION.md`. Result: `F13 EXPECTATIONS=20 MATCH=20
-> FALSIFIED=0`, exit 0, and the two machines **disagree exactly where the pre-registration
-> said they would** (`rot`: ours `0x9e`, reference `0x92`; and the halt-step counter,
-> asserted as `ours = reference + 1` rather than quietly aligned). Scope is deliberately
-> small and is printed by the gate itself: region 0 only (`c < 3^18 = 387 420 489`),
-> programs of at most 4 cells, `raw` loader, three machines per case. This is **not** parity
-> with Lutter's `Unshackled`, and `V1`/`V3`/`V5` (region offsets, encryption alphabet, tail
-> representation) are read off the source and left untested. The reference is **not vendored**
-> — that is a licensing decision — so the gate reads the sibling checkout and exits 3 when it
-> is absent, which means CI shows `SKIP (NOT_DEMONSTRATED, missing external input)` for F13
-> while the local harness reads `53 PASS / 0 FAIL / 0 SKIP`, rc 0 (2:03.79, peak RSS 92 276 kB;
-> re-run 2:11.71 / 92 228 kB). Six sealed paths joined the manifest (checker, Zig probe, report
-> JSON, three raw captures) and two moved (`tests/run_all.py`, `GUIA.md`): the identity went
-> `a39adde9…` -> `ad581d0a…`, checked paths 54 -> 60, S1 `SEAL VERDICT: PASS`. Ledger entry 39.
->
-> **Appended 2026-10-18 (F14) — gate count moves 53 → 54; regional dispatch divergence V1 measured.**
-> Gate F14 extends the deterministic comparison against `MalbolgeLispSlop/src/bolge19.zig` to
-> Regions 1 and 2 ($c \ge 3^{18}$). The reference machine introduces offsets `offs = [0, 117, 140]`
-> based on `region = c // 3^18`, while `MalbolgeFree` evaluates $(c + \text{mem}[c]) \bmod 94$
-> uniformly. Expectations pre-registered in `docs/F14_REGION_OFFSETS_V1_PREGISTRATION.md`
-> are 100% matched: `F14 EXPECTATIONS=17 MATCH=17 FALSIFIED=0`, exit 0, covering 150 000 formula
-> sample pairs across all three regions and execution traces jumping into Region 1 (`b"(aO"` and `b"'&B"`).
-> Five sealed paths joined the manifest and one moved (`tests/run_all.py`): identity went
-> `ad581d0a…` -> `7e3c9a09…`, checked paths 60 -> 65, S1 `SEAL VERDICT: PASS`. Ledger entry 40.
->
-> **Appended 2026-10-18 (F15) — gate count moves 54 → 55; encryption cascade and domain guard divergence V3 measured.**
-> Gate F15 formalizes and measures the encryption alphabet and domain guard divergence V3 against
-> `MalbolgeLispSlop/src/bolge19.zig`. Over the canonical domain $[33, 126]$, `TRANSLATED` and
-> `XLAT_CONCAT[33:127]` are byte-identical with 100% cycle isomorphism across all 6 disjoint orbits
-> (`[68, 9, 6, 5, 4, 2]`). The divergence is in the domain guard: canonical `33 <= mc <= 126` leaves
-> values in $[0, 32] \cup [127, 3^{19}-1]$ untouched, while `bolge19`'s `cv < 141` encrypts values
-> $< 33$ into prefix characters and $[127, 140]$ into suffix characters. Expectations pre-registered in
-> `docs/F15_ENCRYPTION_CASCADE_V3_PREGISTRATION.md` matched 100%: `F15 EXPECTATIONS=21 MATCH=21 FALSIFIED=0`,
-> exit 0, confirming multi-cell encryption cascades (`C1`, `C5`, `C7`) and real execution divergence on
-> sub-33 cell values (`C_SUB33`). Six sealed paths joined the manifest and one moved (`tests/run_all.py`):
-> identity went `7e3c9a09…` -> `85780c370d81e160a2f06ef2ba9c8ad94664dc118e8d762bd962cfbb7ad40025`, checked paths 65 -> 70,
-> S1 `SEAL VERDICT: PASS`. Ledger entry 42.
+
 
 
 ## What this is, in one minute
@@ -825,6 +652,180 @@ OUTPUT REPRODUCTION SMOKE TEST: PASS
    Brainfuck output -> Malbolge generation works
    Both produce identical output: Hello World!
 ```
+> **Release v2.0** — Parameterized width ladder $w \in [10, 19]$, dual runtime cores, and verified multi-oracle consensus. All milestones green or explicitly bounded.
+> **Patch 2026-10-17** — Classic EOF corrected in both cores (`in` at end of
+> input now assigns `3^w - 1`, so `out` after EOF emits `0xa8`, not `0xff`) and
+> parity re-measured against canonical interpreters. The canonical Python
+> interpreter is now **vendored** (`vendor/canonical_malbolge_py/`, hash-pinned),
+> so a fresh clone measures that parity instead of skipping it. See
+> [Canonical parity](#canonical-parity-2026-10-17) and ledger entries 24, 25, 26, 27, 28.
+> **Patch 2026-10-18** — the corpus gained a published **self-reproducing** program
+> (`corpus/classic/quine_m281.mal`, hash-pinned, vendored byte-for-byte from its own
+> public record) and the harness gained two gates that run on it with no external
+> input: **F11** frontier + width-relative `in` at EOF, **F12** the real
+> 62 239 852-step byte-ex halt. Current measurement: **52 PASS / 0 FAIL / 0 SKIP** with
+> `SHA256SUMS.txt` sealing **53** paths, verified by gate S1 on both CI runners of run
+> `39129462270` (ledger entries 33, 34, 35). The consequence for the language is in the
+> F11/F12 section below and in ledger entry 34: under the unbounded profiles EOF is
+> **width-relative** (`59048` at `w = 10`, `177146` at `w = 11`), which is a second way
+> those profiles are not Classic, next to the removed address wrap.
+> Harness 49/49 PASS on the machine that produced the sealed evidence, and 49 PASS /
+> 0 SKIP on both CI runners, where F4c measures 10 cases × 2 cores × 1 vendored oracle
+> = 20 comparisons (run `39108877995`, entry 28). Where no
+> canonical interpreter is usable at all the gate exits 3 and the harness prints
+> `SKIP (NOT_DEMONSTRATED, missing external input)` — measured, not assumed; it
+> never reports a PASS it did not obtain. Turing completeness holds
+> via the documented inherited claim (`fixed` == Classic; Classic is TC per
+> Scheffer 1999) — see [Turing Completeness Status](#turing-completeness-status).
+> What is *not* claimed (unbounded growth, Unshackled parity, Ouroboros
+> self-hosting, a new TC proof) is listed explicitly in that section.
+>
+> **Appended 2026-10-18 — the gate count moved 49 → 50.** The seal itself is now a
+> gate: `evidence/verify_seal_manifest.py` (S1) re-hashes every path listed in
+> `SHA256SUMS.txt` with `hashlib` (pure Python, because Windows runners have no
+> `sha256sum`) and exits 4 on drift, a missing path, a malformed line, a duplicate or
+> a path escaping the repository. Before this, the seal was verified only by hand on
+> the sealing machine, so CI could publish bytes that no longer matched their recorded
+> hashes. Measured on this machine at 50 PASS / 0 FAIL / 0 SKIP (manifest sha256
+> `9140d359…`, 35 sealed paths, all matching); the CI figure is stated only after it
+> is read from each runner's own log. Every "49" in this repository is the gate list
+> as it stood through commit `be39798` — a historical measurement, not a stale claim.
+> Its first run caught a real stale seal, which happened to be `tests/run_all.py`
+> having just been edited to add the gate. Ledger entry 30.
+>
+> **Appended 2026-10-18 (later) — the sealed set grew to 40 paths.** The raw captures
+> around F10 (console stdout, GNU `time` report, and both bounded trial reports with
+> their falsified expectations) are annexed under
+> `evidence/F10_QUINE_EPOCHAL_20261018/`, so the manifest identity printed by S1 moved
+> `9140d359…` → `d45319d1…` (`entries=40 ok=40`, harness still `50 PASS / 0 FAIL / 0
+> SKIP`). Every `9140d359…` quoted above and in the ledger is the manifest as of commit
+> `8b97437`, not a stale claim. Ledger entry 31.
+>
+> **Appended 2026-10-18 (CI) — `d45319d1…` is measured green on both runners** (run
+> `39118092762`, commit `2b57e9d`): ubuntu job `117647889202` and windows job
+> `117647889354` each print `entries=40 checked=40 ok=40 … malformed=0`,
+> `SEAL VERDICT: PASS` and `50 PASS / 0 FAIL / 0 SKIP`, over the same 50 gate names, so a
+> clean clone integrity-checks the annexed captures too. Ledger entry 32. What CI still
+> does *not* do is re-run F10: its checker is not in `GATES` and exits 3 without the
+> third-party quine.
+>
+> **Appended 2026-10-18 (vendored) — that last sentence is now closed by new gates, not
+> by editing it: the gate count moves 50 → 52.** `corpus/classic/quine_m281.mal` is the
+> published 53 562-byte self-reproducing Classic program (`96b670b8…`), vendored
+> byte-for-byte from `DannyBaanks/Malbolge-MB-Database:quine/quine_53562_m281.mb` —
+> identical to `DannyBaanks/BolgeForge@5a55b9b:artifacts/candidate_m281_53562b.mal`,
+> with `corpus/classic/PROVENANCE.md` recording that `python3 synthesize.py 281`
+> reproduces these exact bytes from the *public* synthesizer. On it, two gates that need
+> no external input: **F11** (frontier crossing + width-relative EOF, both cores, 15
+> expectations, 1.26 s) and **F12** (the real 62 239 852-step halt, byte-exact
+> self-reproduction on both cores, agreeing with the three engines that published that
+> answer, 1:52.97). Measured locally: `52 PASS / 0 FAIL / 0 SKIP`, rc 0, and S1 prints
+> `manifest_sha256=298fe800…`, `entries=53 … ok=53`. The CI figure is stated only after it
+> is read from each runner's own log. F10's own checker is still deliberately outside
+> `GATES` and still exits 3 without the Lutter quine; entries 29 and 32 stand as measured,
+> and what changed is the *forward-looking* half: a clean clone can now re-execute this
+> class of experiment for itself. Ledger entries 33 and 34.
+>
+> **What F11 says about the language (appended 2026-10-18).** `in` at end of input returns
+> `3^padwidth - 1`: **59 048** under `pure_fixed` and **177 146** under `epochal` once the
+> core has widened `10 → 11` at step 1 230 — same value on both cores. A Classic program's
+> hard-coded EOF detector therefore stops meaning "end of input" under the unbounded
+> profiles: `epochal` is not input-compatible with Classic, on top of the removed address
+> wrap. Two programs measured, no claim about Turing completeness.
+>
+> **Appended 2026-10-18 (CI) — the two new gates are measured green on both runners.**
+> Push `b80e28e..318aa9b`, run `39129462270`: ubuntu job `117681459124` (3 m 56 s) and
+> windows job `117681459098` (7 m 05 s) each print `SEAL manifest_sha256=298fe800…
+> entries=53 … ok=53`, `SEAL VERDICT: PASS`, `52 PASS / 0 FAIL / 0 SKIP` over the same
+> 52 gate names, `F11 EXPECTATIONS=15 MATCH=15 FALSIFIED=0` and `F12 EXPECTATIONS=7
+> MATCH=7 FALSIFIED=0`. The numbers match the sealed local run on both platforms: EOF
+> `59048` under `pure_fixed` and `177146` under `epochal`, and the 62 239 852-step halt
+> emitting 53 562 bytes whose sha equals the program's. F12 peaked near 3 minutes on CI,
+> which is why it carries its own 900 s timeout. Ledger entry 35. Note for anyone reading
+> CI later: GitHub flags that `ubuntu-latest` migrates to Ubuntu 26 on 2026-10-19, so
+> timings may move with no change in these bytes.
+>
+> **Appended 2026-10-18 (seal) — a documentation edit that moved the seal, disclosed.**
+> `GUIA.md` is the guide a human operates the CLI by, and it did not warn that under
+> `--growth epochal` the value `in` assigns at end of input is `3^padwidth - 1` and
+> changes at a widening. It now does, with two runnable commands and their measured
+> output (epochal at `--width 3`: `80` -> `242` -> `728` at steps 68 / 82 / 256,
+> ends `padwidth=6`; the `--growth fixed` control: 72 events all at `26`, ends
+> `padwidth=3`). Unlike `README.md`, `GUIA.md` *is* inside `SHA256SUMS.txt`, so the fix
+> is an integrity event: the identity moved `298fe800…` -> `a39adde9…`, checked paths
+> 53 -> 54, because `tests/frontier_witness.txt` — which the guide now cites and was
+> previously pinned only transitively by five `@embedFile` sites — was sealed in the same
+> block. S1 measures `entries=54 … ok=54 drift=0`, GNU `sha256sum -c` agrees, harness
+> `52 PASS / 0 FAIL / 0 SKIP`, rc 0. No gate added, no claim about the language changed:
+> the finding stays entry 34's. Ledger entry 36.
+>
+> **Appended 2026-10-18 (CI) — that identity read back on both runners.** Push
+> `aa702f0..69b69f5`, run `39144966132`: ubuntu job `117726841165` (3 m 54 s) and windows job
+> `117726841354` (4 m 19 s) each print `SEAL manifest_sha256=a39adde9… entries=54 … ok=54
+> drift=0 missing=0 escaping=0 duplicate=0 malformed=0`, `SEAL VERDICT: PASS`, `52 PASS / 0 FAIL
+> / 0 SKIP` over the same 52 gate names, `F11 EXPECTATIONS=15 MATCH=15 FALSIFIED=0` and
+> `F12 EXPECTATIONS=7 MATCH=7 FALSIFIED=0`. The 54th path is the point: the witness the guide now
+> quotes is hash-checked in every clean clone. One honest correction — F12's windows timings
+> halved (`zig=65.1 python=94.8` -> `zig=31.3 python=49.6`) on a byte-identical runner image, so
+> the two `python=94.8` figures entry 35 flagged as a coincidence were noise, as stated there.
+> Ledger entry 37.
+>
+> **Appended 2026-10-18 (control) — the same seal, read from two commits.** The next push
+> `69b69f5..8ead5e9` changed only files *outside* `SHA256SUMS.txt` (this README, `CHANGELOG.md`,
+> `RELEASE_READINESS.md`, the ledger), and both runners of run `39145896988` still print
+> `a39adde9… entries=54 … ok=54` with `52 PASS / 0 FAIL / 0 SKIP` — ubuntu 2 m 15 s, windows
+> 7 m 06 s. Together with run `39144966132` that is four job-runs on byte-identical runner
+> images, and F12's internals now read ubuntu `82.2 + 92.7` then `48.9 + 47.0` seconds, windows
+> `31.3 + 49.6` then `68.2 + 94.3`: the fast job swapped platforms, so the CI variance is per run
+> and carries no platform signature. What did not move across all four is the measured content —
+> 62 239 852 steps, 53 562 bytes whose sha is the program's, EOF `59048` vs `177146`, every
+> expectation MATCH. Ledger entry 38.
+>
+> **Appended 2026-10-18 (F13) — the gate count moves 52 → 53, and `UNSHACKLED_PARITY` splits.**
+> That label had been one sentence covering two claims. Parity with the *original*
+> `Unshackled` stays out of reach for good: `MALDOOM/vendor/Unshackled.c:585` calls
+> `srand(time(NULL))`, so the reference cannot even agree with itself and has nothing to
+> falsify. The claim that was reachable is now measured: **gate F13** compares both of our
+> cores against a *deterministic* third-party fixed-3^19 machine —
+> `MalbolgeLispSlop/src/bolge19.zig` (`47758a3f…`) under `profiles/fixed19.json`
+> (`6cc0afa1…`) — with expectations written down first in
+> `docs/F13_UNSHACKLED_K19_PREGISTRATION.md`. Result: `F13 EXPECTATIONS=20 MATCH=20
+> FALSIFIED=0`, exit 0, and the two machines **disagree exactly where the pre-registration
+> said they would** (`rot`: ours `0x9e`, reference `0x92`; and the halt-step counter,
+> asserted as `ours = reference + 1` rather than quietly aligned). Scope is deliberately
+> small and is printed by the gate itself: region 0 only (`c < 3^18 = 387 420 489`),
+> programs of at most 4 cells, `raw` loader, three machines per case. This is **not** parity
+> with Lutter's `Unshackled`, and `V1`/`V3`/`V5` (region offsets, encryption alphabet, tail
+> representation) are read off the source and left untested. The reference is **not vendored**
+> — that is a licensing decision — so the gate reads the sibling checkout and exits 3 when it
+> is absent, which means CI shows `SKIP (NOT_DEMONSTRATED, missing external input)` for F13
+> while the local harness reads `53 PASS / 0 FAIL / 0 SKIP`, rc 0 (2:03.79, peak RSS 92 276 kB;
+> re-run 2:11.71 / 92 228 kB). Six sealed paths joined the manifest (checker, Zig probe, report
+> JSON, three raw captures) and two moved (`tests/run_all.py`, `GUIA.md`): the identity went
+> `a39adde9…` -> `ad581d0a…`, checked paths 54 -> 60, S1 `SEAL VERDICT: PASS`. Ledger entry 39.
+>
+> **Appended 2026-10-18 (F14) — gate count moves 53 → 54; regional dispatch divergence V1 measured.**
+> Gate F14 extends the deterministic comparison against `MalbolgeLispSlop/src/bolge19.zig` to
+> Regions 1 and 2 ($c \ge 3^{18}$). The reference machine introduces offsets `offs = [0, 117, 140]`
+> based on `region = c // 3^18`, while `MalbolgeFree` evaluates $(c + \text{mem}[c]) \bmod 94$
+> uniformly. Expectations pre-registered in `docs/F14_REGION_OFFSETS_V1_PREGISTRATION.md`
+> are 100% matched: `F14 EXPECTATIONS=17 MATCH=17 FALSIFIED=0`, exit 0, covering 150 000 formula
+> sample pairs across all three regions and execution traces jumping into Region 1 (`b"(aO"` and `b"'&B"`).
+> Five sealed paths joined the manifest and one moved (`tests/run_all.py`): identity went
+> `ad581d0a…` -> `7e3c9a09…`, checked paths 60 -> 65, S1 `SEAL VERDICT: PASS`. Ledger entry 40.
+>
+> **Appended 2026-10-18 (F15) — gate count moves 54 → 55; encryption cascade and domain guard divergence V3 measured.**
+> Gate F15 formalizes and measures the encryption alphabet and domain guard divergence V3 against
+> `MalbolgeLispSlop/src/bolge19.zig`. Over the canonical domain $[33, 126]$, `TRANSLATED` and
+> `XLAT_CONCAT[33:127]` are byte-identical with 100% cycle isomorphism across all 6 disjoint orbits
+> (`[68, 9, 6, 5, 4, 2]`). The divergence is in the domain guard: canonical `33 <= mc <= 126` leaves
+> values in $[0, 32] \cup [127, 3^{19}-1]$ untouched, while `bolge19`'s `cv < 141` encrypts values
+> $< 33$ into prefix characters and $[127, 140]$ into suffix characters. Expectations pre-registered in
+> `docs/F15_ENCRYPTION_CASCADE_V3_PREGISTRATION.md` matched 100%: `F15 EXPECTATIONS=21 MATCH=21 FALSIFIED=0`,
+> exit 0, confirming multi-cell encryption cascades (`C1`, `C5`, `C7`) and real execution divergence on
+> sub-33 cell values (`C_SUB33`). Six sealed paths joined the manifest and one moved (`tests/run_all.py`):
+> identity went `7e3c9a09…` -> `85780c370d81e160a2f06ef2ba9c8ad94664dc118e8d762bd962cfbb7ad40025`, checked paths 65 -> 70,
+> S1 `SEAL VERDICT: PASS`. Ledger entry 42.
 
 **Explicitly NOT claimed in any release:** unbounded width growth (finite by
 construction; dense bounded at `w = 20`), Unshackled bit-parity *as such* (the original
